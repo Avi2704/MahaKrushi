@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+aiosqlite
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt
+apscheduler
+httpx
+pydantic-settings
+python-multipart
+slowapi
