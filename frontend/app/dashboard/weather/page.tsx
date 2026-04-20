@@ -98,16 +98,18 @@ export default function WeatherPage() {
           {weather.forecast?.length > 0 && (
             <div className="card" style={{ padding: '1.25rem', marginBottom: '1rem' }}>
               <h3 style={{ fontSize: '0.78rem', color: '#22c55e', fontWeight: 700, marginBottom: '1rem', letterSpacing: '0.05em' }}>📅 7-DAY FORECAST</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.5rem' }}>
-                {weather.forecast.slice(0,7).map((f: any, i: number) => (
-                  <div key={i} style={{ textAlign: 'center', padding: '0.75rem 0.4rem', background: 'rgba(34,197,94,0.04)', borderRadius: '0.6rem', border: '1px solid rgba(34,197,94,0.1)' }}>
-                    <div style={{ fontSize: '0.7rem', color: '#6b7280', fontWeight: 600 }}>{f.day}</div>
-                    <div style={{ fontSize: '1.4rem', margin: '0.4rem 0' }}>{f.icon}</div>
-                    <div style={{ fontSize: '0.9rem', color: '#f0fdf4', fontWeight: 700 }}>{f.high}°</div>
-                    <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{f.low}°</div>
-                    {f.rain > 0 && <div style={{ fontSize: '0.65rem', color: '#60a5fa', marginTop: '0.2rem' }}>💧{f.rain}mm</div>}
-                  </div>
-                ))}
+              <div className="forecast-scroll">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.5rem', minWidth: '420px' }}>
+                  {weather.forecast.slice(0,7).map((f: any, i: number) => (
+                    <div key={i} style={{ textAlign: 'center', padding: '0.75rem 0.4rem', background: 'rgba(34,197,94,0.04)', borderRadius: '0.6rem', border: '1px solid rgba(34,197,94,0.1)' }}>
+                      <div style={{ fontSize: '0.7rem', color: '#6b7280', fontWeight: 600 }}>{f.day}</div>
+                      <div style={{ fontSize: '1.4rem', margin: '0.4rem 0' }}>{f.icon}</div>
+                      <div style={{ fontSize: '0.9rem', color: '#f0fdf4', fontWeight: 700 }}>{f.high}°</div>
+                      <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{f.low}°</div>
+                      {f.rain > 0 && <div style={{ fontSize: '0.65rem', color: '#60a5fa', marginTop: '0.2rem' }}>💧{f.rain}mm</div>}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           )}

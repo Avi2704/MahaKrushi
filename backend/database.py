@@ -4,10 +4,16 @@ from core.config import get_settings
 
 settings = get_settings()
 
+from sqlalchemy.pool import NullPool
+
 engine = create_async_engine(
-    settings.DATABASE_URL,
+    settings.DATABASE_URL.split("?")[0], # Strip URL params to avoid conflicts
     echo=False,
-    connect_args={"check_same_thread": False} if "sqlite" in settings.DATABASE_URL else {}
+    poolclass=NullPool,
+    connect_args=(
+        {"check_same_thread": False} if "sqlite" in settings.DATABASE_URL 
+        else {"statement_cache_size": 0}
+    )
 )
 
 AsyncSessionLocal = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)

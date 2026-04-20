@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { notificationsApi, getUser } from '@/lib/api';
+import { notificationsApi } from '@/lib/api';
+import { useAuth } from '@/lib/AuthContext';
 import Link from 'next/link';
 
 const TYPE_ICONS: Record<string, string> = {
@@ -9,18 +10,16 @@ const TYPE_ICONS: Record<string, string> = {
 };
 
 export default function NotificationsPage() {
+  const { user } = useAuth();
   const [notifs, setNotifs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const [user, setUser] = useState<any>(null);
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
-    const u = getUser();
-    setUser(u);
-    if (u) loadNotifications();
+    if (user) loadNotifications();
     else setLoading(false);
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     if (user) loadNotifications();

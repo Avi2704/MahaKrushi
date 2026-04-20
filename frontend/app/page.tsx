@@ -36,7 +36,7 @@ export default function Home() {
   return (
     <main style={{ background: '#0a0f0a', minHeight: '100vh' }}>
       {/* Navbar */}
-      <nav style={{ borderBottom: '1px solid rgba(34,197,94,0.15)', background: 'rgba(10,15,10,0.95)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 50, padding: '0 2rem' }}>
+      <nav className="landing-nav" style={{ borderBottom: '1px solid rgba(34,197,94,0.15)', background: 'rgba(10,15,10,0.95)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 50, padding: '0 2rem' }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <span style={{ fontSize: '2rem' }}>🌾</span>
@@ -45,31 +45,35 @@ export default function Home() {
               <div style={{ fontSize: '0.65rem', color: '#6b7280', marginTop: '-2px' }}>महाकृषी एआय – महाराष्ट्र</div>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+          <div className="landing-nav-links" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             <Link href="/dashboard" style={{ color: '#9ca3af', fontSize: '0.9rem', textDecoration: 'none' }}>Dashboard</Link>
             <Link href="/dashboard/labs" style={{ color: '#9ca3af', fontSize: '0.9rem', textDecoration: 'none' }}>Labs</Link>
             <Link href="/dashboard/equipment" style={{ color: '#9ca3af', fontSize: '0.9rem', textDecoration: 'none' }}>Equipment</Link>
             <Link href="/auth" style={{ background: 'linear-gradient(135deg,#16a34a,#15803d)', color: 'white', padding: '0.5rem 1.25rem', borderRadius: '0.6rem', fontSize: '0.9rem', fontWeight: 600, textDecoration: 'none' }}>Login</Link>
           </div>
+          {/* Mobile login button always visible */}
+          <div className="landing-nav-mobile" style={{ display: 'none' }}>
+            <Link href="/auth" style={{ background: 'linear-gradient(135deg,#16a34a,#15803d)', color: 'white', padding: '0.45rem 1rem', borderRadius: '0.6rem', fontSize: '0.85rem', fontWeight: 600, textDecoration: 'none' }}>Login</Link>
+          </div>
         </div>
       </nav>
 
       {/* Hero */}
-      <section style={{ padding: '5rem 2rem 3rem', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+      <section className="hero-section" style={{ padding: '5rem 2rem 3rem', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: '10%', left: '15%', width: '300px', height: '300px', background: 'radial-gradient(circle,rgba(34,197,94,0.08),transparent)', borderRadius: '50%', pointerEvents: 'none' }} />
         <div style={{ position: 'absolute', top: '20%', right: '10%', width: '400px', height: '400px', background: 'radial-gradient(circle,rgba(245,158,11,0.05),transparent)', borderRadius: '50%', pointerEvents: 'none' }} />
         <div style={{ maxWidth: '900px', margin: '0 auto', position: 'relative' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '9999px', padding: '0.35rem 1rem', marginBottom: '1.5rem', fontSize: '0.8rem', color: '#22c55e', fontWeight: 600 }}>
             🚀 Now Live – Maharashtra's #1 AgriAI Platform
           </div>
-          <h1 style={{ fontSize: 'clamp(2.5rem,6vw,4.5rem)', fontWeight: 900, lineHeight: 1.1, marginBottom: '1.5rem', color: '#f0fdf4' }}>
+          <h1 style={{ fontSize: 'clamp(2rem,6vw,4.5rem)', fontWeight: 900, lineHeight: 1.1, marginBottom: '1.5rem', color: '#f0fdf4' }}>
             Smart Farming for<br />
             <span style={{ background: 'linear-gradient(135deg,#22c55e,#16a34a,#f59e0b)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Maharashtra's Farmers</span>
           </h1>
-          <p style={{ fontSize: '1.15rem', color: '#9ca3af', maxWidth: '650px', margin: '0 auto 2.5rem', lineHeight: 1.7 }}>
+          <p style={{ fontSize: 'clamp(0.95rem,2.5vw,1.15rem)', color: '#9ca3af', maxWidth: '650px', margin: '0 auto 2.5rem', lineHeight: 1.7 }}>
             Satellite crop monitoring, AI disease detection, mandi price intelligence, equipment rental, and agricultural infrastructure — all in one platform.
           </p>
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="hero-buttons" style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/dashboard" className="btn-primary" style={{ fontSize: '1rem', padding: '0.85rem 2rem', textDecoration: 'none', background: 'linear-gradient(135deg,#16a34a,#15803d)', color: 'white', borderRadius: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
               🌾 Open Dashboard
             </Link>
@@ -122,7 +126,7 @@ export default function Home() {
 
       {/* Regions & Crops */}
       <section style={{ padding: '3rem 2rem', background: 'rgba(13,26,14,0.4)', borderTop: '1px solid rgba(34,197,94,0.1)' }}>
-        <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3rem' }}>
+        <div className="regions-grid" style={{ maxWidth: '1400px', margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3rem' }}>
           <div>
             <h3 style={{ color: '#22c55e', fontWeight: 700, marginBottom: '1rem', fontSize: '1.1rem' }}>🗺️ Regions Covered</h3>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>

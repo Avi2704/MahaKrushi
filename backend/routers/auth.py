@@ -8,7 +8,7 @@ from database import get_db
 from models.user import User
 from core.security import (
     hash_password, verify_password, create_access_token,
-    create_refresh_token, decode_token, generate_otp
+    create_refresh_token, decode_token
 )
 from core.deps import get_current_user
 
@@ -26,13 +26,6 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     mobile: str
     password: str
-
-class OTPRequest(BaseModel):
-    mobile: str
-
-class OTPVerifyRequest(BaseModel):
-    mobile: str
-    otp: str
 
 class RefreshRequest(BaseModel):
     refresh_token: str
@@ -61,7 +54,7 @@ async def register(data: RegisterRequest, db: AsyncSession = Depends(get_db)):
         role=data.role,
         preferred_language=data.preferred_language,
         is_active=True,
-        is_verified=False,
+        is_verified=True,
     )
     db.add(user)
     await db.flush()   # get user.id
@@ -82,45 +75,6 @@ async def login(data: LoginRequest, db: AsyncSession = Depends(get_db)):
         raise HTTPException(401, "Invalid mobile or password")
     if not user.is_active:
         raise HTTPException(403, "Account deactivated")
-
-    access = create_access_token({"sub": str(user.id), "role": user.role})
-    refresh = create_refresh_token({"sub": str(user.id)})
-    return TokenResponse(
-        access_token=access, refresh_token=refresh,
-        user_id=user.id, role=user.role, full_name=user.full_name
-    )
-
-@router.post("/request-otp")
-async def request_otp(data: OTPRequest, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(User).where(User.mobile == data.mobile))
-    user = result.scalar_one_or_none()
-    
-    otp = generate_otp()
-    # In production: send via SMS (Twilio/MSG91). For now: return in response (dev mode)
-    expires = datetime.utcnow() + timedelta(minutes=10)
-    
-    if user:
-        user.otp = otp
-        user.otp_expires = expires
-    
-    # DEV MODE: return OTP in response
-    return {"message": "OTP generated (dev mode)", "otp": otp, "expires_in": "10 minutes"}
-
-@router.post("/verify-otp", response_model=TokenResponse)
-async def verify_otp(data: OTPVerifyRequest, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(User).where(User.mobile == data.mobile))
-    user = result.scalar_one_or_none()
-    
-    if not user:
-        raise HTTPException(404, "User not found. Please register first.")
-    if not user.otp or user.otp != data.otp:
-        raise HTTPException(400, "Invalid OTP")
-    if user.otp_expires and datetime.utcnow() > user.otp_expires:
-        raise HTTPException(400, "OTP expired")
-
-    user.otp = None
-    user.otp_expires = None
-    user.is_verified = True
 
     access = create_access_token({"sub": str(user.id), "role": user.role})
     refresh = create_refresh_token({"sub": str(user.id)})

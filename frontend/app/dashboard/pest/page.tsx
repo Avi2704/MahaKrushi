@@ -21,7 +21,7 @@ export default function PestPage() {
       {/* Current District Risk */}
       <div className="card" style={{ padding: '1.5rem', marginBottom: '1.25rem' }}>
         {pest ? (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '2rem', alignItems: 'center' }}>
+          <div className="pest-risk-grid" style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '2rem', alignItems: 'center' }}>
             <div>
               <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: '0.5rem' }}>PEST RISK – {district.toUpperCase()}</div>
               <div style={{ fontSize: '1.5rem', fontWeight: 800, color: pest.color === 'red' ? '#ef4444' : pest.color === 'amber' ? '#f59e0b' : '#22c55e', marginBottom: '0.4rem' }}>

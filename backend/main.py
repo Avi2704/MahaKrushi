@@ -13,6 +13,9 @@ import models.equipment
 import models.infrastructure
 import models.data_models
 import models.assistant
+import models.agri_intelligence  # NEW: CropCycle, HarvestForecast, ProfitScenario, etc.
+# import models.otp (removed)
+
 
 from database import create_tables
 
@@ -27,6 +30,8 @@ from routers.storage import router as storage_router
 from routers.notifications import router as notif_router
 from routers.geography import router as geo_router
 from routers.assistant import router as assistant_router
+from routers.agents import router as agents_router          # NEW: AI Agents
+from routers.crop_cycles import router as crop_cycles_router  # NEW: Crop Lifecycle
 
 # Keep old routers for backwards compatibility
 try:
@@ -57,22 +62,26 @@ except ImportError:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Create DB tables
-    await create_tables()
+    try:
+        await create_tables()
+        print("Database tables verified/created")
+    except Exception as e:
+        print(f"Database table creation skipped (likely already exists): {e}")
     
     # Run seed (idempotent – only seeds if empty)
     try:
         from seed import seed_database
         await seed_database()
     except Exception as e:
-        print(f"⚠️  Seed skipped: {e}")
+        print(f"Seed skipped: {e}")
     
     # Start APScheduler
     try:
         from jobs.scheduler import start_scheduler
         start_scheduler()
-        print("✅ APScheduler started")
+        print("APScheduler started")
     except Exception as e:
-        print(f"⚠️  Scheduler skipped: {e}")
+        print(f"Scheduler skipped: {e}")
 
     yield
     
@@ -110,6 +119,8 @@ app.include_router(storage_router)
 app.include_router(notif_router)
 app.include_router(geo_router)
 app.include_router(assistant_router)
+app.include_router(agents_router)       # AI Agents: farm-decision, profit, harvest, risk, buyer
+app.include_router(crop_cycles_router)  # Crop lifecycle tracking
 
 # Disease detection
 try:
@@ -142,4 +153,6 @@ async def health():
         "weather_api": "Open-Meteo (free, no key)",
         "mandi_api": "data.gov.in (free)",
         "real_time": ["weather (15min refresh)", "mandi (30min refresh)", "WebSocket notifications"],
+        "agents": ["FarmDecisionAgent", "HarvestAgent", "ProfitAgent", "RiskAgent", "BuyerAgent"],
+        "new_apis": ["/api/agents/*", "/api/crop-cycles"],
     }

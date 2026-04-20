@@ -1,8 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 :root {
   --green-primary: #16a34a;
@@ -177,3 +175,230 @@ label { display: block; font-size: 0.8rem; font-weight: 500; color: #6b7280; mar
 
 /* Leaflet fix */
 .leaflet-default-icon-path { background-image: none; }
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE – Mobile-First Breakpoints
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Responsive grid helpers ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+
+/* ── Dashboard layout ── */
+.dash-layout        { display: flex; min-height: 100vh; background: #0a0f0a; }
+.dash-sidebar       { width: 225px; flex-shrink: 0; transition: width 0.3s ease; }
+.dash-sidebar.collapsed { width: 64px; }
+.dash-main          { flex: 1; min-width: 0; overflow-x: hidden; }
+
+/* Bottom mobile nav – hidden on desktop */
+.mobile-bottom-nav  { display: none; }
+.mobile-top-bar     { display: none; }
+
+/* ── Table overflow on mobile ── */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ─────────────────── tablet  (≤ 1024px) ─────────────────── */
+@media (max-width: 1024px) {
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+}
+
+/* ─────────────────── mobile  (≤ 768px) ─────────────────── */
+@media (max-width: 768px) {
+  /* Typography */
+  h1 { font-size: 1.6rem !important; }
+  h2 { font-size: 1.3rem !important; }
+
+  /* Grids collapse to 1 column */
+  .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
+
+  /* Dashboard sidebar: hide on mobile, show bottom nav */
+  .dash-sidebar { display: none !important; }
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(13, 26, 14, 0.98);
+    border-top: 1px solid rgba(34, 197, 94, 0.2);
+    padding: 0.5rem 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    justify-content: space-around;
+    align-items: center;
+  }
+  .mobile-bottom-nav a {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0.2rem; color: #6b7280; text-decoration: none;
+    font-size: 0.6rem; font-weight: 500; padding: 0.4rem 0.5rem;
+    border-radius: 0.5rem; transition: color 0.2s; min-width: 48px;
+  }
+  .mobile-bottom-nav a.active,
+  .mobile-bottom-nav a:hover { color: #22c55e; }
+  .mobile-bottom-nav a span.icon { font-size: 1.3rem; }
+
+  /* Mobile top bar */
+  .mobile-top-bar {
+    display: flex;
+    background: rgba(13, 26, 14, 0.98);
+    border-bottom: 1px solid rgba(34, 197, 94, 0.15);
+    padding: 0.75rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 90;
+    backdrop-filter: blur(12px);
+  }
+
+  /* Main content padding bottom for bottom nav */
+  .dash-main { padding-bottom: 70px; }
+
+  /* Dashboard top bar: hide on mobile (replaced by mobile-top-bar) */
+  .dash-topbar { display: none !important; }
+
+  /* Content padding */
+  .dash-content { padding: 1rem !important; }
+
+  /* Landing page hero */
+  .hero-section { padding: 3rem 1rem 2rem !important; }
+  .hero-buttons { flex-direction: column !important; align-items: stretch !important; }
+  .hero-buttons a { text-align: center; width: 100%; }
+
+  /* Regions/crops – force 1 column */
+  .regions-grid { grid-template-columns: 1fr !important; gap: 1.5rem !important; }
+
+  /* Weather/mandi strip */
+  .weather-mandi-grid { grid-template-columns: 1fr !important; }
+
+  /* 7-day forecast – horizontal scroll */
+  .forecast-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .forecast-scroll > div { display: flex; gap: 0.5rem; min-width: max-content; padding-bottom: 0.5rem; }
+
+  /* Navbar – hide links, show mobile login */
+  .landing-nav-links  { display: none !important; }
+  .landing-nav-mobile { display: block !important; }
+  .landing-nav { padding: 0 1rem !important; }
+
+  /* Auth card */
+  .auth-wrapper { padding: 1rem !important; }
+
+
+  /* Module grid */
+  .module-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 0.5rem !important; }
+  .module-grid a { padding: 0.65rem 0.3rem !important; font-size: 0.68rem !important; }
+  .module-grid .icon { font-size: 1.2rem !important; }
+
+  /* Tables */
+  table { font-size: 0.78rem; }
+  th, td { padding: 0.5rem 0.6rem !important; }
+}
+
+/* ─────────────────── small mobile (≤ 400px) ─────────────────── */
+@media (max-width: 400px) {
+  .module-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .mobile-bottom-nav a { min-width: 40px; font-size: 0.55rem; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PAGE-SPECIFIC RESPONSIVE RULES — All Dashboard Pages
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Profile Page ── */
+.profile-grid { display: grid; grid-template-columns: 200px 1fr; gap: 1.25rem; }
+@media (max-width: 768px) {
+  .profile-grid { grid-template-columns: 1fr !important; }
+  .profile-grid > div:first-child { height: auto !important; }
+}
+
+/* ── Pest Page ── */
+.pest-risk-grid { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; }
+@media (max-width: 768px) {
+  .pest-risk-grid { grid-template-columns: 1fr !important; gap: 1rem !important; }
+  .pest-risk-grid > div:last-child { display: flex; justify-content: center; }
+}
+
+/* ── All Pages: common mobile rules ── */
+@media (max-width: 768px) {
+
+  /* Forecast scroll works on weather & dashboard */
+  .forecast-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* Tables scroll horizontally */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 0.75rem; }
+  table { min-width: 480px; }
+
+  /* Page headers stack on mobile */
+  .page-header { flex-direction: column !important; gap: 0.75rem !important; }
+  .page-header h1 { font-size: 1.25rem !important; }
+  .page-header select,
+  .page-header input { width: 100% !important; }
+
+  /* Filter bars wrap */
+  .filter-bar { flex-wrap: wrap !important; gap: 0.5rem !important; }
+  .filter-bar select,
+  .filter-bar input { flex: 1 1 140px !important; min-width: 120px !important; }
+
+  /* Button groups */
+  .btn-group { flex-wrap: wrap !important; }
+  .btn-group button { flex: 1 1 auto !important; }
+
+  /* Stats bars → 2 col */
+  .stats-bar { grid-template-columns: repeat(2, 1fr) !important; }
+  .satellite-stats { grid-template-columns: repeat(2, 1fr) !important; }
+  .drought-stats   { grid-template-columns: repeat(2, 1fr) !important; }
+
+  /* Farm health gauge layout */
+  .farm-health-layout {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 1.5rem !important;
+  }
+
+  /* Harvest / calendar / buyer grids */
+  .harvest-grid    { grid-template-columns: repeat(2, 1fr) !important; }
+  .calendar-grid   { grid-template-columns: repeat(2, 1fr) !important; }
+  .buyer-grid      { grid-template-columns: 1fr !important; }
+
+  /* Mandi / advisory / risk / agent panels */
+  .advisory-grid   { grid-template-columns: 1fr !important; }
+  .risk-grid       { grid-template-columns: 1fr !important; }
+  .agent-panel-grid{ grid-template-columns: 1fr !important; }
+  .profit-inputs   { grid-template-columns: 1fr !important; }
+
+  /* Infra map legend */
+  .infra-legend { flex-wrap: wrap !important; gap: 0.5rem !important; }
+
+  /* Notifications */
+  .notif-header { flex-direction: column !important; align-items: flex-start !important; gap: 0.75rem !important; }
+
+  /* Remove fixed max-widths */
+  div[style*="maxWidth: '900"] { max-width: 100% !important; }
+  div[style*="maxWidth: '1200"] { max-width: 100% !important; }
+  div[style*="maxWidth: '1400"] { max-width: 100% !important; }
+
+  /* Auth page */
+  .auth-card { padding: 1.25rem !important; }
+
+  /* Cards */
+  .card { border-radius: 0.75rem !important; }
+
+  /* Listing card grids (labs / equipment / storage) */
+  .listing-card-grid { grid-template-columns: 1fr !important; }
+}
+
+/* ── Extra small (≤ 400px) ── */
+@media (max-width: 400px) {
+  .harvest-grid    { grid-template-columns: 1fr !important; }
+  .calendar-grid   { grid-template-columns: 1fr !important; }
+  .drought-stats   { grid-template-columns: 1fr !important; }
+  .satellite-stats { grid-template-columns: 1fr !important; }
+  .stats-bar       { grid-template-columns: repeat(2, 1fr) !important; }
+  h1 { font-size: 1.3rem !important; }
+}
+
+/* ── Landscape phone (short height) ── */
+@media (max-height: 500px) and (max-width: 900px) {
+  .mobile-bottom-nav { display: none !important; }
+  .dash-main { padding-bottom: 0; }
+}
+
+/* Global overflow prevention */
+img { max-width: 100%; height: auto; }
+html, body { max-width: 100vw; overflow-x: hidden; }

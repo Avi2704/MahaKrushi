@@ -1,12 +1,13 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { weatherApi, mandiApi, farmerApi, notificationsApi, getUser } from '@/lib/api';
+import { weatherApi, mandiApi, farmerApi, notificationsApi } from '@/lib/api';
+import { useAuth } from '@/lib/AuthContext';
 
 export default function DashboardPage() {
+  const { user } = useAuth();
   const [weather, setWeather] = useState<any>(null);
   const [prices, setPrices] = useState<any[]>([]);
-  const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
   const [unread, setUnread] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -15,13 +16,10 @@ export default function DashboardPage() {
   const [lastUpdated, setLastUpdated] = useState('');
 
   useEffect(() => {
-    const u = getUser();
-    setUser(u);
-    loadDashboard(u);
-    // Auto-refresh every 5 minutes
-    const interval = setInterval(() => loadDashboard(u), 5 * 60 * 1000);
+    loadDashboard(user);
+    const interval = setInterval(() => loadDashboard(user), 5 * 60 * 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [user]);
 
   const loadDashboard = async (u: any) => {
     setLoading(true);
@@ -57,7 +55,25 @@ export default function DashboardPage() {
     setLoading(false);
   };
 
+  // ── NEW: fetch farm health for mini-widget ────────────────────
+  const [farmHealth, setFarmHealth] = useState<number|null>(null);
+  useEffect(() => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    if (!token) return;
+    fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/agents/farm-health`, {
+      headers: { Authorization: `Bearer ${token}` }
+    }).then(r => r.ok ? r.json() : null).then(d => { if (d) setFarmHealth(d.farm_health_score); }).catch(() => {});
+  }, []);
+
   const MODULES = [
+    // ── AI AGENT MODULES (new, top-priority) ──
+    { href: '/dashboard/command-center', icon: '🤖', label: 'AI Command Center', color: '#22c55e', isNew: true },
+    { href: '/dashboard/profit-simulator', icon: '💰', label: 'Profit Simulator', color: '#f59e0b', isNew: true },
+    { href: '/dashboard/risk-radar', icon: '⚠️', label: 'Risk Radar', color: '#ef4444', isNew: true },
+    { href: '/dashboard/farm-health', icon: '🌿', label: 'Farm Health Score', color: '#22c55e', isNew: true },
+    { href: '/dashboard/harvest', icon: '🌾', label: 'Harvest Intelligence', color: '#8b5cf6', isNew: true },
+    { href: '/dashboard/buyer-match', icon: '🤝', label: 'AI Buyer Matching', color: '#06b6d4', isNew: true },
+    // ── EXISTING MODULES ──
     { href: '/dashboard/weather', icon: '🌦️', label: 'Weather Intelligence', color: '#3b82f6' },
     { href: '/dashboard/satellite', icon: '🛰️', label: 'Satellite Crop Health', color: '#8b5cf6' },
     { href: '/dashboard/disease', icon: '🔬', label: 'AI Disease Detection', color: '#ef4444' },
@@ -79,8 +95,13 @@ export default function DashboardPage() {
         <div>
           <h1 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#f0fdf4' }}>
             {user ? `🌾 नमस्कार, ${user.full_name?.split(' ')[0]}!` : '🌾 MahaKrushi AI Dashboard'}
+            {farmHealth !== null && (
+              <span style={{ marginLeft: '1rem', padding: '0.2rem 0.6rem', background: farmHealth >= 75 ? 'rgba(34,197,94,0.15)' : farmHealth >= 50 ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)', border: `1px solid ${farmHealth >= 75 ? 'rgba(34,197,94,0.4)' : farmHealth >= 50 ? 'rgba(245,158,11,0.4)' : 'rgba(239,68,68,0.4)'}`, borderRadius: '1rem', fontSize: '0.75rem', color: farmHealth >= 75 ? '#22c55e' : farmHealth >= 50 ? '#f59e0b' : '#ef4444', verticalAlign: 'middle' }}>
+                🌿 Farm Health: {farmHealth}/100
+              </span>
+            )}
           </h1>
-          <p style={{ color: '#6b7280', fontSize: '0.82rem', marginTop: '0.2rem' }}>
+          <p style={{ color: '#6b7280', fontSize: '0.82rem', marginTop: '0.4rem' }}>
             {district} • {primaryCrop} • Last updated: {lastUpdated || 'Loading...'}
           </p>
         </div>
@@ -97,7 +118,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Live Weather + Mandi Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.25rem' }}>
+      <div className="weather-mandi-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.25rem' }}>
         {/* Live Weather Card */}
         <div className="card" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -158,13 +179,16 @@ export default function DashboardPage() {
       {/* Module Grid */}
       <div className="card" style={{ padding: '1.25rem', marginBottom: '1.25rem' }}>
         <div style={{ fontSize: '0.72rem', color: '#22c55e', fontWeight: 600, marginBottom: '1rem', letterSpacing: '0.05em' }}>⚡ QUICK ACCESS MODULES</div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '0.65rem' }}>
+        <div className="module-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '0.65rem' }}>
           {MODULES.map(m => (
             <Link key={m.href} href={m.href} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', padding: '0.9rem 0.5rem', background: `${m.color}08`, border: `1px solid ${m.color}20`, borderRadius: '0.65rem', color: '#9ca3af', fontSize: '0.78rem', fontWeight: 500, textAlign: 'center', transition: 'all 0.2s' }}
               onMouseEnter={e => (e.currentTarget.style.background = `${m.color}15`)}
               onMouseLeave={e => (e.currentTarget.style.background = `${m.color}08`)}
             >
-              <span style={{ fontSize: '1.5rem' }}>{m.icon}</span>
+              <span style={{ fontSize: '1.5rem', position: 'relative' }}>
+                {m.icon}
+                {m.isNew && <span style={{ position: 'absolute', top: '-6px', right: '-12px', background: 'linear-gradient(135deg,#ef4444,#dc2626)', color: 'white', fontSize: '0.5rem', fontWeight: 900, padding: '0.1rem 0.3rem', borderRadius: '0.2rem', letterSpacing: '0.05em', boxShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>NEW</span>}
+              </span>
               {m.label}
             </Link>
           ))}
@@ -175,7 +199,8 @@ export default function DashboardPage() {
       {weather?.forecast && (
         <div className="card" style={{ padding: '1.25rem' }}>
           <div style={{ fontSize: '0.72rem', color: '#22c55e', fontWeight: 600, marginBottom: '0.75rem', letterSpacing: '0.05em' }}>📅 7-DAY FORECAST</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.4rem' }}>
+          <div className="forecast-scroll">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.4rem' }}>
             {weather.forecast.slice(0, 7).map((f: any, i: number) => (
               <div key={i} style={{ textAlign: 'center', padding: '0.5rem 0.3rem', background: 'rgba(34,197,94,0.04)', borderRadius: '0.4rem' }}>
                 <div style={{ fontSize: '0.7rem', color: '#6b7280' }}>{f.day}</div>
@@ -185,6 +210,7 @@ export default function DashboardPage() {
                 {f.rain > 0 && <div style={{ fontSize: '0.65rem', color: '#3b82f6' }}>{f.rain}mm</div>}
               </div>
             ))}
+          </div>
           </div>
         </div>
       )}

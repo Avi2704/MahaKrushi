@@ -37,3 +37,12 @@ def decode_token(token: str) -> dict:
 
 def generate_otp(length: int = 6) -> str:
     return ''.join(random.choices(string.digits, k=length))
+
+def hash_otp(otp: str) -> str:
+    return _bcrypt.hashpw(otp.encode('utf-8'), _bcrypt.gensalt(rounds=12)).decode('utf-8')
+
+def verify_otp_hash(plain: str, hashed: str) -> bool:
+    try:
+        return _bcrypt.checkpw(plain.encode('utf-8'), hashed.encode('utf-8'))
+    except Exception:
+        return False
